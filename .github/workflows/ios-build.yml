@@ -1,11 +1,14 @@
 name: iOS compile check
+# Builds the app and extensions on a free GitHub macOS runner (no Mac or
+# signing needed) and saves a Simulator build you can upload to a browser
+# simulator such as appetize.io.
 on:
   workflow_dispatch:
   push:
     branches: [main]
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -13,10 +16,11 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build for iOS Simulator (unsigned)
+        shell: bash
         run: |
           xcodebuild -project FocusLock.xcodeproj -scheme FocusLock \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 80
       - name: Zip the Simulator app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
@@ -25,3 +29,4 @@ jobs:
         with:
           name: FocusLock-simulator
           path: FocusLock-simulator.zip
+          
