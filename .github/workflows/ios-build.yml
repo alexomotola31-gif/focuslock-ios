@@ -1,6 +1,4 @@
 name: iOS compile check
-# Compiles the app and the monitor extension on a free GitHub macOS runner
-# (no Mac or signing needed). Run it from the Actions tab after each change.
 on:
   workflow_dispatch:
   push:
@@ -17,5 +15,13 @@ jobs:
       - name: Build for iOS Simulator (unsigned)
         run: |
           xcodebuild -project FocusLock.xcodeproj -scheme FocusLock \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 60
+      - name: Zip the Simulator app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -qr "$GITHUB_WORKSPACE/FocusLock-simulator.zip" FocusLock.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocusLock-simulator
+          path: FocusLock-simulator.zip
